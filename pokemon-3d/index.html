@@ -137,6 +137,7 @@ code{font:12.5px var(--mono)}
         <h2>Nel pacchetto</h2>
         <p class="note" style="margin-top:6px"><code>.3mf</code> multicolore con una parte per colore, uno <code>.stl</code> per colore già posizionato, un <code>_unico.stl</code> per la stampa monocolore, istruzioni e lo script per cambiare le misure.</p>
         <p class="note">Figure: i dettagli sono intarsiati a filo sulla superficie, quindi per i colori servono AMS o MMU; in un solo colore si possono dipingere. Usa supporti ad albero e un brim.</p>
+        <p class="note">Il numero accanto a ogni colore è il filamento a cui il 3MF assegna quella parte (1 nero, 2 rosso, 3 bianco, 4 giallo quando ci sono). Se lo slicer mostra tutto di un colore, assegna le parti a mano dalla lista oggetti.</p>
         <p class="note">PLA, layer 0,2 mm, 3 perimetri, infill 15%. Con gli STL: importali insieme e scegli “oggetto singolo con più parti”, poi assegna i colori.</p>
       </div>
     </aside>
@@ -156,6 +157,14 @@ const COLORS = {giallo:["#F7C600","Giallo"],nero:["#1C1C1C","Nero"],rosso:["#E32
   bianco:["#F4F4F0","Bianco"],verde_acqua:["#2E6E78","Verde acqua"],crema:["#EBD7A8","Crema"],nocciola:["#B5793F","Nocciola"],cioccolato:["#4E321A","Cioccolato"],rosa:["#F6A9C4","Rosa"],turchese:["#1F8A9A","Turchese"],verde:["#1F7A3F","Verde"],oro:["#D9A82E","Oro"],argento:["#C3C9D2","Argento"],arancio:["#F28A22","Arancio"],ghiaccio:["#9FD3EC","Ghiaccio"]};
 const RAISED = new Set(["mini","classica_rilievo"]);
 let group = "svuotatasche";
+// stessa logica del 3MF: 1 nero, 2 rosso, 3 bianco, 4 giallo; gli altri colori nei primi slot liberi
+function slotMap(cols) {
+  const pref = ["nero", "rosso", "bianco", "giallo"], s = {}, used = new Set();
+  if (cols.length <= 4) for (const c of cols) if (pref.includes(c)) { s[c] = pref.indexOf(c) + 1; used.add(s[c]); }
+  let n = 1;
+  for (const c of cols) if (!(c in s)) { while (used.has(n)) n++; s[c] = n; used.add(n); }
+  return s;
+}
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("c");
@@ -253,10 +262,12 @@ async function show(v) {
   $("s-face-l").textContent = v.group === "natale" ? "Dettagli" : "Faccia";
   if (v.det) $("s-face").textContent = v.det;
   $("s-cols").innerHTML = "";
-  for (const c of v.colori) {
+  const slots = slotMap(v.colori);
+  for (const c of [...v.colori].sort((x, y) => slots[x] - slots[y])) {
     const li = document.createElement("li");
+    li.title = "Filamento " + slots[c];
     const i = document.createElement("i"); i.style.background = COLORS[c][0];
-    li.append(i, COLORS[c][1]); $("s-cols").append(li);
+    li.append(i, slots[c] + " · " + COLORS[c][1]); $("s-cols").append(li);
   }
   $("loading").hidden = false;
   try {

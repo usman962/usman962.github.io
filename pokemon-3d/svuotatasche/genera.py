@@ -250,6 +250,24 @@ def stl_bytes(m, title):
     rec["n"], rec["v"] = n, t
     return title.encode()[:80].ljust(80, b" ") + np.uint32(len(t)).tobytes() + rec.tobytes()
 
+# Filamento preferito per ogni colore (1 nero, 2 rosso, 3 bianco, 4 giallo); gli altri
+# colori prendono i primi slot liberi. Cosi' ogni parte arriva gia' assegnata nello slicer.
+SLOT_PREF = ["nero", "rosso", "bianco", "giallo"]
+
+def slot_map(colors):
+    colors = list(colors)
+    slots, used = {}, set()
+    if len(colors) <= 4:
+        for c in colors:
+            if c in SLOT_PREF:
+                slots[c] = SLOT_PREF.index(c) + 1
+                used.add(slots[c])
+    free = (i for i in range(1, 20) if i not in used)
+    for c in colors:
+        if c not in slots:
+            slots[c] = next(free)
+    return slots
+
 def threemf_bytes(parts, title):
     objs, comps, mats = [], [], []
     for i, (k, m) in enumerate(parts.items()):
@@ -270,6 +288,15 @@ def threemf_bytes(parts, title):
         z.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
         z.writestr("_rels/.rels", '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
         z.writestr("3D/3dmodel.model", model)
+        # assegnazione filamenti per OrcaSlicer / Bambu Studio / Snapmaker Orca
+        slots = slot_map(parts)
+        cfg = ['<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <object id="20">',
+               f'    <metadata key="name" value="{title}"/>', '    <metadata key="extruder" value="1"/>']
+        for i, k in enumerate(parts):
+            cfg += [f'    <part id="{i+2}" subtype="normal_part">', f'      <metadata key="name" value="{k}"/>',
+                    f'      <metadata key="extruder" value="{slots[k]}"/>', '    </part>']
+        cfg += ['  </object>', '</config>']
+        z.writestr("Metadata/model_settings.config", "\n".join(cfg))
     return buf.getvalue()
 
 
@@ -280,7 +307,7 @@ if __name__ == "__main__":
         p = VARIANTI[key]
         parts = build(p)
         d = os.path.join(OUT, key); os.makedirs(d, exist_ok=True)
-        title = f"Svuota tasche Pikachu - {p['nome']}"
+        title = f"Svuota tasche - {p['nome']}"
         for k, m in parts.items():
             open(f"{d}/svuotatasche_pikachu_{key}_{k}.stl", "wb").write(stl_bytes(m, title))
         unico = Manifold.batch_boolean(list(parts.values()), ADD)

@@ -13,3 +13,10 @@ SUPPORTI AD ALBERO (tree) sotto mento, braccia, coda e parte bassa delle sfere,
 brim 5 mm. La coda di Pikachu e' spessa 6 mm: stampa con cura e senza fretta.
 Script: figure.py (usa ../svuotatasche/genera.py per l'esportazione).
 Uso personale: Pokemon e' un marchio registrato di Nintendo/Game Freak/Creatures.
+
+FILAMENTI (OrcaSlicer, Snapmaker Orca, Bambu Studio)
+Il 3MF assegna gia' ogni parte a un filamento: 1 nero, 2 rosso, 3 bianco, 4 giallo
+quando il modello ha al massimo 4 colori; gli altri colori vanno nei primi slot liberi.
+Carica i filamenti negli slot con questi colori. Se lo slicer mostra comunque tutto
+di un colore: passa alla lista "Oggetti", espandi l'oggetto e cambia il filamento di
+ogni parte (nero/rosso/bianco/...) con il numero giusto.

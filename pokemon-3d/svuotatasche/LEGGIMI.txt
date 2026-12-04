@@ -14,3 +14,10 @@ La faccia e' intarsiata a filo nel fondo (0,8 mm = 4 layer da 0,2).
 
 Impostazioni consigliate: PLA, layer 0,2 mm, 3 perimetri, infill 15%,
 nessun supporto, fondo appoggiato sul piatto.
+
+FILAMENTI (OrcaSlicer, Snapmaker Orca, Bambu Studio)
+Il 3MF assegna gia' ogni parte a un filamento: 1 nero, 2 rosso, 3 bianco, 4 giallo
+quando il modello ha al massimo 4 colori; gli altri colori vanno nei primi slot liberi.
+Carica i filamenti negli slot con questi colori. Se lo slicer mostra comunque tutto
+di un colore: passa alla lista "Oggetti", espandi l'oggetto e cambia il filamento di
+ogni parte (nero/rosso/bianco/...) con il numero giusto.
