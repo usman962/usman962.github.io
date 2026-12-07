@@ -10,7 +10,11 @@ svuotatasche_pikachu_unico.stl  -> tutto in un pezzo (stampa monocolore)
 
 Multicolore con STL: importa i 3 STL insieme e rispondi "Si" alla domanda
 "caricare come oggetto singolo con piu' parti?", poi assegna i filamenti.
-La faccia e' intarsiata a filo nel fondo (0,8 mm = 4 layer da 0,2).
+La faccia e' intarsiata a filo nel fondo (1,2 mm = 6 layer da 0,2).
+
+ALTRE MISURE: nella pagina scegli lunghezza, larghezza e altezza in mm.
+Il vassoio viene ricostruito (svuotatasche/vassoio.js, stesso modello di genera.py):
+pareti, fondo e intarsi restano dello spessore originale, non vengono ingranditi.
 
 Impostazioni consigliate: PLA, layer 0,2 mm, 3 perimetri, infill 15%,
 nessun supporto, fondo appoggiato sul piatto.

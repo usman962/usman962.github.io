@@ -80,6 +80,8 @@ aside{display:flex;flex-direction:column;gap:16px;min-width:0}
 .size-row .mm{display:flex;align-items:center;gap:6px;color:var(--fg)}
 .size-row input{width:5.5em;font:inherit;font-variant-numeric:tabular-nums;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px;text-align:right}
 .presets{display:flex;gap:6px;flex-wrap:wrap}
+.size-sub{display:flex;flex-direction:column;gap:8px}
+.size-sub[hidden]{display:none}
 .pre{font:500 13px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 10px;cursor:pointer}
 .pre[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .pre:focus-visible,.size input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -133,6 +135,7 @@ code{font:12.5px var(--mono)}
         <h2 id="v-name">—</h2>
         <p class="desc" id="v-desc"></p>
         <div class="size">
+          <div id="pct-ui" class="size-sub">
           <div class="size-head"><label for="sz">Dimensione</label><output id="sz-out" for="sz">100%</output></div>
           <input type="range" id="sz" min="50" max="200" step="5" value="100" aria-describedby="sz-fit">
           <div class="size-row">
@@ -141,6 +144,17 @@ code{font:12.5px var(--mono)}
           </div>
           <div class="presets" role="group" aria-label="Dimensioni rapide">
             <button class="pre" data-p="75">75%</button><button class="pre" data-p="100">100%</button><button class="pre" data-p="125">125%</button><button class="pre" data-p="150">150%</button>
+          </div>
+          </div>
+          <div id="mm-ui" class="size-sub" hidden>
+            <div class="size-head"><span>Misure del vassoio</span><output id="mm-out" aria-live="polite"></output></div>
+            <div class="size-row"><label for="d-L">Lunghezza</label><span class="mm"><input type="number" id="d-L" min="70" max="300" step="1" inputmode="numeric"> mm</span></div>
+            <div class="size-row"><label for="d-WD">Larghezza</label><span class="mm"><input type="number" id="d-WD" min="50" max="300" step="1" inputmode="numeric"> mm</span></div>
+            <div class="size-row"><label for="d-H">Altezza</label><span class="mm"><input type="number" id="d-H" min="10" max="60" step="1" inputmode="numeric"> mm</span></div>
+            <div class="presets" role="group" aria-label="Misure rapide">
+              <button class="pre" data-k="0.75">Piccolo</button><button class="pre" data-k="1">Originale</button><button class="pre" data-k="1.25">Grande</button><button class="pre" data-k="1.5">Maxi</button>
+            </div>
+            <p class="note" style="margin:0">Il vassoio viene ricostruito: pareti, fondo e intarsi mantengono lo spessore originale. Le misure sono del vassoio, orecchie e coda escluse.</p>
           </div>
           <div class="size-row">
             <label for="bed">Piatto della stampante</label>
@@ -181,14 +195,21 @@ code{font:12.5px var(--mono)}
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const VARIANTS = [{"id": "mini", "nome": "Mini tonda", "pk": "Pikachu", "size": [120, 127, 18], "g": 40, "colori": ["nero", "giallo", "rosso"], "liv": "Facile", "txt": "Tonda, piccola. Faccia in rilievo: si legge anche stampata in un solo colore.", "group": "svuotatasche", "zip": "svuotatasche_mini.zip", "wall": 3.2}, {"id": "classica_rilievo", "nome": "Classica in rilievo", "pk": "Pikachu", "size": [188, 106, 22], "g": 72, "colori": ["nero", "giallo", "rosso"], "liv": "Facile", "txt": "L'ovale originale con la faccia in rilievo di 1 mm, adatta a stampanti monocolore.", "group": "svuotatasche", "zip": "svuotatasche_classica_rilievo.zip", "wall": 4}, {"id": "classica", "nome": "Classica intarsiata", "pk": "Pikachu", "size": [188, 106, 22], "g": 71, "colori": ["nero", "giallo", "rosso"], "liv": "Media", "txt": "L'ovale originale con la faccia intarsiata a filo nel fondo. Serve AMS o MMU.", "group": "svuotatasche", "zip": "svuotatasche_classica.zip", "wall": 4}, {"id": "deluxe", "nome": "Deluxe con coda", "pk": "Pikachu", "size": [189, 111, 24], "g": 74, "colori": ["nero", "marrone", "giallo", "rosso"], "liv": "Avanzata", "txt": "Due scomparti, uno piccolo per monete e chiavi, e la coda a fulmine con la base marrone.", "group": "svuotatasche", "zip": "svuotatasche_deluxe.zip", "wall": 4}, {"id": "pokeball", "nome": "Poké Ball", "pk": "Poké Ball", "size": [130, 130, 20], "g": 50, "colori": ["rosso", "bianco", "nero"], "liv": "Media", "txt": "Vassoio tondo diviso in rosso e bianco, fascia nera su pareti e fondo, pulsante al centro.", "group": "svuotatasche", "zip": "svuotatasche_pokeball.zip", "wall": 3.6}, {"id": "eevee", "nome": "Eevee", "pk": "Eevee", "size": [157, 129, 22], "g": 70, "colori": ["cioccolato", "nocciola", "crema", "nero", "bianco"], "liv": "Avanzata", "txt": "Orecchie lunghe con le punte scure, occhi lucidi, muso color crema. Cinque colori.", "group": "svuotatasche", "zip": "svuotatasche_eevee.zip", "wall": 4}, {"id": "snorlax", "nome": "Snorlax", "pk": "Snorlax", "size": [170, 124, 22], "g": 69, "colori": ["verde_acqua", "crema", "nero", "bianco"], "liv": "Media", "txt": "Ovale largo, pancia color crema sul fondo, occhi chiusi e sorriso con i dentini.", "group": "svuotatasche", "zip": "svuotatasche_snorlax.zip", "wall": 4}, {"id": "pikachu_figura", "group": "figure", "nome": "Pikachu", "pk": "Figura", "size": [62, 65, 105], "g": 51, "colori": ["giallo", "nero", "marrone", "rosso", "bianco"], "liv": "Avanzata", "txt": "In piedi, con le orecchie dalle punte nere, la coda a fulmine e le strisce marroni sulla schiena.", "zip": "pikachu_figura.zip"}, {"id": "jigglypuff_figura", "group": "figure", "nome": "Jigglypuff", "pk": "Figura", "size": [64, 56, 62], "g": 58, "colori": ["rosa", "nero", "turchese", "bianco"], "liv": "Media", "txt": "Tondo, con il ciuffo arricciato in rilievo, orecchie con l'interno nero e occhioni turchesi.", "zip": "jigglypuff_figura.zip"}, {"id": "snorlax_figura", "group": "figure", "nome": "Snorlax", "pk": "Figura", "size": [78, 58, 81], "g": 86, "colori": ["bianco", "crema", "verde_acqua", "nero"], "liv": "Media", "txt": "Seduto, con la pancia color crema, gli occhi chiusi, i dentini e i cuscinetti sotto i piedi.", "zip": "snorlax_figura.zip"}, {"id": "pokeball_figura", "group": "figure", "nome": "Poké Ball", "pk": "Figura", "size": [64, 66, 59], "g": 76, "colori": ["bianco", "nero", "rosso"], "liv": "Facile", "txt": "Sfera con base piatta e pulsante in rilievo. Tre colori, nessun dettaglio fine.", "zip": "pokeball_figura.zip"}, {"id": "fiocco_neve", "group": "natale", "nome": "Fiocco di neve", "pk": "Natale", "size": [76, 95, 3], "g": 4, "colori": ["bianco", "ghiaccio"], "liv": "Facile", "txt": "Fiocco a sei bracci con rombi sulle punte e anello per appenderlo. Linee color ghiaccio a filo sulla faccia.", "sup": "Nessuno", "det": "Linee ghiaccio a filo 0,6 mm", "zip": "fiocco_neve.zip"}, {"id": "stella_cometa", "group": "natale", "nome": "Stella", "pk": "Natale", "size": [72, 76, 10], "g": 5, "colori": ["oro", "argento"], "liv": "Facile", "txt": "Stella a cinque punte sfaccettata come un gioiello, con stellina d'argento al centro e anello in punta.", "sup": "Nessuno", "det": "Stellina argento a filo", "zip": "stella_cometa.zip"}, {"id": "pallina_spirale", "group": "natale", "nome": "Pallina a spirale", "pk": "Natale", "size": [65, 65, 76], "g": 83, "colori": ["oro", "rosso"], "liv": "Media", "txt": "Pallina con solchi a spirale da polo a polo, fascia dorata in rilievo, cappuccio rigato e gancio.", "sup": "Ad albero sotto la metà bassa", "det": "Fascia in rilievo 0,7 mm", "zip": "pallina_spirale.zip"}, {"id": "albero_spirale", "group": "natale", "nome": "Albero a spirale", "pk": "Natale", "size": [83, 83, 145], "g": 94, "colori": ["verde", "oro", "rosso", "marrone"], "liv": "Media", "txt": "Albero ritorto a otto punte con 20 palline rosse e oro sulla spirale e la stella in cima.", "sup": "Pochi, sotto le palline", "det": "Palline e stella in rilievo", "zip": "albero_spirale.zip"}, {"id": "pupazzo_neve", "group": "natale", "nome": "Pupazzo di neve", "pk": "Natale", "size": [63, 46, 98], "g": 51, "colori": ["arancio", "rosso", "nero", "marrone", "bianco"], "liv": "Avanzata", "txt": "Cilindro con nastro rosso, sciarpa annodata, naso a carota, rametti per braccia e bottoni di carbone.", "sup": "Ad albero sotto braccia e sciarpa", "det": "Occhi e bottoni a filo 0,8 mm", "zip": "pupazzo_neve.zip"}, {"id": "pikachu_natale", "group": "natale", "nome": "Pikachu Babbo Natale", "pk": "Natale", "size": [90, 47, 69], "g": 43, "colori": ["bianco", "rosso", "nero", "giallo"], "liv": "Avanzata", "txt": "Pikachu con il cappello di Babbo Natale, bordo di pelo e pompon. Si appoggia sul mento piatto.", "sup": "Ad albero sotto orecchie e cappello", "det": "Faccia intarsiata 0,8 mm", "zip": "pikachu_natale.zip"}];
+const VARIANTS = [{"id":"mini","nome":"Mini tonda","pk":"Pikachu","size":[120,127,18],"g":40,"colori":["nero","giallo","rosso"],"liv":"Facile","txt":"Tonda, piccola. Faccia in rilievo: si legge anche stampata in un solo colore.","group":"svuotatasche","zip":"svuotatasche_mini.zip","wall":3.2,"dim":[120,120,18],"vol0":51576},{"id":"classica_rilievo","nome":"Classica in rilievo","pk":"Pikachu","size":[188,106,22],"g":72,"colori":["nero","giallo","rosso"],"liv":"Facile","txt":"L'ovale originale con la faccia in rilievo di 1 mm, adatta a stampanti monocolore.","group":"svuotatasche","zip":"svuotatasche_classica_rilievo.zip","wall":4,"dim":[180,88,22],"vol0":93205},{"id":"classica","nome":"Classica intarsiata","pk":"Pikachu","size":[188,106,22],"g":71,"colori":["nero","giallo","rosso"],"liv":"Media","txt":"L'ovale originale con la faccia intarsiata a filo nel fondo. Serve AMS o MMU.","group":"svuotatasche","zip":"svuotatasche_classica.zip","wall":4,"dim":[180,88,22],"vol0":92362},{"id":"deluxe","nome":"Deluxe con coda","pk":"Pikachu","size":[189,111,24],"g":74,"colori":["nero","marrone","giallo","rosso"],"liv":"Avanzata","txt":"Due scomparti, uno piccolo per monete e chiavi, e la coda a fulmine con la base marrone.","group":"svuotatasche","zip":"svuotatasche_deluxe.zip","wall":4,"dim":[160,92,24],"vol0":96501},{"id":"pokeball","nome":"Poké Ball","pk":"Poké Ball","size":[130,130,20],"g":50,"colori":["rosso","bianco","nero"],"liv":"Media","txt":"Vassoio tondo diviso in rosso e bianco, fascia nera su pareti e fondo, pulsante al centro.","group":"svuotatasche","zip":"svuotatasche_pokeball.zip","wall":3.6,"dim":[130,130,20],"vol0":64739},{"id":"eevee","nome":"Eevee","pk":"Eevee","size":[157,129,22],"g":70,"colori":["cioccolato","nocciola","crema","nero","bianco"],"liv":"Avanzata","txt":"Orecchie lunghe con le punte scure, occhi lucidi, muso color crema. Cinque colori.","group":"svuotatasche","zip":"svuotatasche_eevee.zip","wall":4,"dim":[150,100,22],"vol0":90822},{"id":"snorlax","nome":"Snorlax","pk":"Snorlax","size":[170,124,22],"g":69,"colori":["verde_acqua","crema","nero","bianco"],"liv":"Media","txt":"Ovale largo, pancia color crema sul fondo, occhi chiusi e sorriso con i dentini.","group":"svuotatasche","zip":"svuotatasche_snorlax.zip","wall":4,"dim":[170,110,22],"vol0":89391},{"id":"pikachu_figura","group":"figure","nome":"Pikachu","pk":"Figura","size":[62,65,105],"g":51,"colori":["giallo","nero","marrone","rosso","bianco"],"liv":"Avanzata","txt":"In piedi, con le orecchie dalle punte nere, la coda a fulmine e le strisce marroni sulla schiena.","zip":"pikachu_figura.zip"},{"id":"jigglypuff_figura","group":"figure","nome":"Jigglypuff","pk":"Figura","size":[64,56,62],"g":58,"colori":["rosa","nero","turchese","bianco"],"liv":"Media","txt":"Tondo, con il ciuffo arricciato in rilievo, orecchie con l'interno nero e occhioni turchesi.","zip":"jigglypuff_figura.zip"},{"id":"snorlax_figura","group":"figure","nome":"Snorlax","pk":"Figura","size":[78,58,81],"g":86,"colori":["bianco","crema","verde_acqua","nero"],"liv":"Media","txt":"Seduto, con la pancia color crema, gli occhi chiusi, i dentini e i cuscinetti sotto i piedi.","zip":"snorlax_figura.zip"},{"id":"pokeball_figura","group":"figure","nome":"Poké Ball","pk":"Figura","size":[64,66,59],"g":76,"colori":["bianco","nero","rosso"],"liv":"Facile","txt":"Sfera con base piatta e pulsante in rilievo. Tre colori, nessun dettaglio fine.","zip":"pokeball_figura.zip"},{"id":"fiocco_neve","group":"natale","nome":"Fiocco di neve","pk":"Natale","size":[76,95,3],"g":4,"colori":["bianco","ghiaccio"],"liv":"Facile","txt":"Fiocco a sei bracci con rombi sulle punte e anello per appenderlo. Linee color ghiaccio a filo sulla faccia.","sup":"Nessuno","det":"Linee ghiaccio a filo 0,6 mm","zip":"fiocco_neve.zip"},{"id":"stella_cometa","group":"natale","nome":"Stella","pk":"Natale","size":[72,76,10],"g":5,"colori":["oro","argento"],"liv":"Facile","txt":"Stella a cinque punte sfaccettata come un gioiello, con stellina d'argento al centro e anello in punta.","sup":"Nessuno","det":"Stellina argento a filo","zip":"stella_cometa.zip"},{"id":"pallina_spirale","group":"natale","nome":"Pallina a spirale","pk":"Natale","size":[65,65,76],"g":83,"colori":["oro","rosso"],"liv":"Media","txt":"Pallina con solchi a spirale da polo a polo, fascia dorata in rilievo, cappuccio rigato e gancio.","sup":"Ad albero sotto la metà bassa","det":"Fascia in rilievo 0,7 mm","zip":"pallina_spirale.zip"},{"id":"albero_spirale","group":"natale","nome":"Albero a spirale","pk":"Natale","size":[83,83,145],"g":94,"colori":["verde","oro","rosso","marrone"],"liv":"Media","txt":"Albero ritorto a otto punte con 20 palline rosse e oro sulla spirale e la stella in cima.","sup":"Pochi, sotto le palline","det":"Palline e stella in rilievo","zip":"albero_spirale.zip"},{"id":"pupazzo_neve","group":"natale","nome":"Pupazzo di neve","pk":"Natale","size":[63,46,98],"g":51,"colori":["arancio","rosso","nero","marrone","bianco"],"liv":"Avanzata","txt":"Cilindro con nastro rosso, sciarpa annodata, naso a carota, rametti per braccia e bottoni di carbone.","sup":"Ad albero sotto braccia e sciarpa","det":"Occhi e bottoni a filo 0,8 mm","zip":"pupazzo_neve.zip"},{"id":"pikachu_natale","group":"natale","nome":"Pikachu Babbo Natale","pk":"Natale","size":[90,47,69],"g":43,"colori":["bianco","rosso","nero","giallo"],"liv":"Avanzata","txt":"Pikachu con il cappello di Babbo Natale, bordo di pelo e pompon. Si appoggia sul mento piatto.","sup":"Ad albero sotto orecchie e cappello","det":"Faccia intarsiata 0,8 mm","zip":"pikachu_natale.zip"}];
 const COLORS = {giallo:["#F7C600","Giallo"],nero:["#1C1C1C","Nero"],rosso:["#E3262B","Rosso"],marrone:["#7A4A22","Marrone"],
   bianco:["#F4F4F0","Bianco"],verde_acqua:["#2E6E78","Verde acqua"],crema:["#EBD7A8","Crema"],nocciola:["#B5793F","Nocciola"],cioccolato:["#4E321A","Cioccolato"],rosa:["#F6A9C4","Rosa"],turchese:["#1F8A9A","Turchese"],verde:["#1F7A3F","Verde"],oro:["#D9A82E","Oro"],argento:["#C3C9D2","Argento"],arancio:["#F28A22","Arancio"],ghiaccio:["#9FD3EC","Ghiaccio"]};
 const RAISED = new Set(["mini","classica_rilievo"]);
 let group = "svuotatasche";
 const scales = {};
-const scaleOf = (v) => (scales[v.id] || 100) / 100;
-const fileBase = (v) => v.zip.replace(/\.zip$/, "") + "_" + Math.round(scaleOf(v) * 100);
+const scaleOf = (v) => v.dim ? 1 : (scales[v.id] || 100) / 100;
+// vassoi: misure in mm, rigenerati con pareti e fondo dello spessore originale
+const dims = {}, gen = {};
+const dimOf = (v) => dims[v.id] || { L: v.dim[0], WD: v.dim[1], H: v.dim[2] };
+const dimKey = (v) => { const d = dimOf(v); return d.L + "x" + d.WD + "x" + d.H; };
+const isDefault = (v) => dimKey(v) === v.dim.join("x");
+const fileBase = (v) => v.zip.replace(/\.zip$/, "") + "_" + (v.dim ? dimKey(v) : Math.round(scaleOf(v) * 100));
+let curBox = null, curVol = null;
+const presetH = (v, k) => Math.round(v.dim[2] * (1 + (k - 1) / 2));
 // stessa logica del 3MF: 1 nero, 2 rosso, 3 bianco, 4 giallo; gli altri colori nei primi slot liberi
 function slotMap(cols) {
   const pref = ["nero", "rosso", "bianco", "giallo"], s = {}, used = new Set();
@@ -279,8 +300,43 @@ async function getData(id) {
   if (!cache[id]) cache[id] = fetch(v.group + "/" + id + "/preview.json").then((r) => r.json());
   return cache[id];
 }
+let mainGen = null;   // ripiego se i worker non sono disponibili
+function generate(v, d) {
+  const msg = { id: v.id, L: d.L, WD: d.WD, H: d.H };
+  const inPage = async () => {
+    if (!mainGen) mainGen = Promise.all([import("./lib/manifold.js"), import("./svuotatasche/vassoio.js")]).then(async ([M, T]) => {
+      const w = await M.default(); w.setup(); return (m) => T.buildTray(w, T.params(m.id, m.L, m.WD, m.H));
+    });
+    return (await mainGen)(msg);
+  };
+  return new Promise((res, rej) => {
+    let w;
+    try { w = new Worker(new URL("svuotatasche/worker.js", location.href), { type: "module" }); }
+    catch (e) { return inPage().then(res, rej); }
+    w.onmessage = (e) => { w.terminate(); e.data.error ? rej(new Error(e.data.error)) : res(e.data.parts); };
+    w.onerror = (e) => { e.preventDefault(); w.terminate(); inPage().then(res, rej); };
+    w.postMessage(msg);
+  });
+}
+async function ensureGen(v) {
+  const key = dimKey(v);
+  if (!gen[v.id] || gen[v.id].key !== key) gen[v.id] = { key, p: generate(v, dimOf(v)) };
+  const g = gen[v.id];
+  try { return await g.p; } catch (e) { if (gen[v.id] === g) delete gen[v.id]; throw e; }
+}
+// parti come [nome, posizioni Float32Array, indici Uint32Array]
+async function loadParts(v) {
+  if (v.dim && !isDefault(v)) return Object.entries(await ensureGen(v)).map(([k, m]) => [k, m.pos, m.idx, m.vol]);
+  const data = await getData(v.id);
+  return Object.entries(data).map(([k, p]) => {
+    const q = new Int16Array(b64(p.v)), f = new Float32Array(q.length);
+    for (let i = 0; i < q.length; i++) f[i] = q[i] / 100;
+    return [k, f, new Uint32Array(b64(p.i)), null];
+  });
+}
 
 async function show(v) {
+  if (!current || current.id !== v.id) { curBox = null; curVol = null; }
   current = v;
   for (const b of document.querySelectorAll(".vbtn")) b.setAttribute("aria-pressed", String(b.dataset.id === v.id));
   $("v-name").textContent = v.nome;
@@ -300,26 +356,28 @@ async function show(v) {
     const i = document.createElement("i"); i.style.background = COLORS[c][0];
     li.append(i, slots[c] + " · " + COLORS[c][1]); $("s-cols").append(li);
   }
+  $("loading").textContent = v.dim && !isDefault(v) ? "Rigenero il vassoio…" : "Carico il modello…";
   $("loading").hidden = false;
   try {
-    const data = await getData(v.id);
-    if (current !== v) return;
+    const key = v.dim ? dimKey(v) : "";
+    const parts = await loadParts(v);
+    if (current !== v || (v.dim && dimKey(v) !== key)) return;
     for (const m of meshes) { model.remove(m); m.geometry.dispose(); m.material.dispose(); }
     meshes = [];
-    const parts = Object.entries(data);
+    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    for (const [, f] of parts) for (let i = 0; i < f.length; i++) { const a = i % 3; if (f[i] < lo[a]) lo[a] = f[i]; if (f[i] > hi[a]) hi[a] = f[i]; }
+    curBox = v.dim ? hi.map((x, i) => x - lo[i]) : null;
+    curVol = v.dim && parts[0][3] != null ? parts.reduce((a, p) => a + p[3], 0) : null;
     // ordine di "esplosione": corpo in basso, dettagli sopra
-    const bodyKey = parts.reduce((a, b) => (b[1].v.length > a[1].v.length ? b : a))[0];
+    const bodyKey = parts.reduce((a, b) => (b[1].length > a[1].length ? b : a))[0];
     let lift = 0;
-    for (const [name, part] of parts) {
-      const pos = new Int16Array(b64(part.v));
-      const f = new Float32Array(pos.length);
-      for (let i = 0; i < pos.length; i++) f[i] = pos[i] / 100;
+    for (const [name, f, idx] of parts) {
       let g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.BufferAttribute(f, 3));
-      g.setIndex(new THREE.BufferAttribute(new Uint32Array(b64(part.i)), 1));
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
       g = g.toNonIndexed(); g.computeVertexNormals();
       const metal = name === "oro" || name === "argento";
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: part.color, roughness: metal ? 0.32 : 0.55, metalness: metal ? 0.45 : 0 }));
+      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: COLORS[name][0], roughness: metal ? 0.32 : 0.55, metalness: metal ? 0.45 : 0 }));
       m.castShadow = true; m.receiveShadow = true;
       const flat = v.size[2] < 12;
       m.userData.lift = name === bodyKey ? 0 : (lift += (v.group === "svuotatasche" || flat) ? 18 : 0);
@@ -327,11 +385,14 @@ async function show(v) {
       model.add(m); meshes.push(m);
     }
     model.scale.setScalar(scaleOf(v));
-    dist = scaleOf(v) * (v.group !== "svuotatasche" ? Math.max(...v.size) * 1.9 + 40 : Math.max(v.size[0], v.size[1]) * 1.35 + 60);
+    dist = v.dim ? Math.max(curBox[0], curBox[1]) * 1.35 + 60
+                 : scaleOf(v) * (Math.max(...v.size) * 1.9 + 40);
     setView(viewKind);
+    updateSize();
     $("loading").hidden = true;
   } catch (e) {
-    $("loading").textContent = "Impossibile caricare il modello. Ricarica la pagina.";
+    if (current !== v) return;
+    $("loading").textContent = v.dim && !isDefault(v) ? "Non riesco a rigenerare il vassoio con queste misure. Prova valori diversi." : "Impossibile caricare il modello. Ricarica la pagina.";
   }
 }
 
@@ -402,12 +463,14 @@ function setScale(pct, fromMm) {
 }
 function updateSize(fromMm) {
   const v = current; if (!v) return;
+  $("pct-ui").hidden = !!v.dim; $("mm-ui").hidden = !v.dim;
+  if (v.dim) return updateTray();
   const s = scaleOf(v), pct = Math.round(s * 100);
   const dims = v.size.map((d) => Math.round(d * s));
   $("sz").value = String(Math.max(50, Math.min(200, pct)));
   $("sz-out").textContent = pct + "%";
   if (!fromMm) $("sz-mm").value = String(Math.max(dims[0], dims[1]));
-  for (const b of document.querySelectorAll(".pre")) b.setAttribute("aria-pressed", String(Number(b.dataset.p) === pct));
+  for (const b of document.querySelectorAll(".pre[data-p]")) b.setAttribute("aria-pressed", String(Number(b.dataset.p) === pct));
   $("s-size").textContent = dims.join(" × ") + " mm";
   $("s-g").textContent = "≈ " + Math.max(1, Math.round(v.g * s * s * s)) + " g PLA";
   $("dl-name").textContent = fileBase(v) + ".zip";
@@ -432,7 +495,49 @@ $("sz-mm").addEventListener("change", (e) => {
   setScale(mm / Math.max(v.size[0], v.size[1]) * 100, false);
 });
 $("bed").addEventListener("change", () => updateSize());
-for (const b of document.querySelectorAll(".pre")) b.onclick = () => setScale(Number(b.dataset.p));
+for (const b of document.querySelectorAll(".pre[data-p]")) b.onclick = () => setScale(Number(b.dataset.p));
+
+function updateTray() {
+  const v = current, d = dimOf(v);
+  for (const k of ["L", "WD", "H"]) if (document.activeElement !== $("d-" + k)) $("d-" + k).value = String(d[k]);
+  for (const b of document.querySelectorAll(".pre[data-k]")) {
+    const k = Number(b.dataset.k);
+    b.setAttribute("aria-pressed", String(d.L === Math.round(v.dim[0] * k) && d.WD === Math.round(v.dim[1] * k) && d.H === presetH(v, k)));
+  }
+  $("mm-out").textContent = isDefault(v) ? "originale" : "su misura";
+  const box = (curBox || v.size).map((x) => Math.round(x));
+  $("s-size").textContent = box.join(" × ") + " mm";
+  $("s-g").textContent = "≈ " + Math.max(1, Math.round(curVol ? v.g * curVol / v.vol0 : v.g)) + " g PLA";
+  $("dl-name").textContent = fileBase(v) + ".zip";
+  const bed = Number($("bed").value) || 270, msgs = [];
+  let warn = false;
+  if (box[0] > bed || box[1] > bed) { msgs.push("Con orecchie e coda misura " + box[0] + " × " + box[1] + " mm: non entra nel piatto da " + bed + " mm."); warn = true; }
+  else msgs.push("Entra nel piatto da " + bed + " mm.");
+  msgs.push("Parete " + String(v.wall).replace(".", ",") + " mm, fondo e intarsi invariati.");
+  if (Math.min(d.L / v.dim[0], d.WD / v.dim[1]) < 0.6) { msgs.push("Così piccolo la faccia diventa minuta: i tratti sottili restano almeno 2 mm."); warn = true; }
+  $("sz-fit").textContent = msgs.join(" ");
+  $("sz-fit").classList.toggle("warn", warn);
+}
+let regenT = 0;
+function setDims(d) {
+  const v = current; if (!v || !v.dim) return;
+  const c = (x, a, b, def) => Math.max(a, Math.min(b, Math.round(Number(x) || def)));
+  const L = c(d.L, 70, 300, v.dim[0]);
+  const WD = Math.min(L, c(d.WD, 50, 300, v.dim[1]));
+  const H = c(d.H, 10, 60, v.dim[2]);
+  dims[v.id] = { L, WD, H };
+  updateTray();
+  clearTimeout(regenT);
+  regenT = setTimeout(() => { if (current === v) show(v); }, 250);
+}
+for (const k of ["L", "WD", "H"]) $("d-" + k).addEventListener("change", () => {
+  setDims({ L: $("d-L").value, WD: $("d-WD").value, H: $("d-H").value });
+  for (const j of ["L", "WD", "H"]) $("d-" + j).value = String(dimOf(current)[j]);
+});
+for (const b of document.querySelectorAll(".pre[data-k]")) b.onclick = () => {
+  const v = current, k = Number(b.dataset.k);
+  setDims({ L: Math.round(v.dim[0] * k), WD: Math.round(v.dim[1] * k), H: presetH(v, k) });
+};
 
 // ---------- esportazione nel browser: STL, 3MF e zip ----------
 const enc = new TextEncoder();
@@ -459,12 +564,6 @@ function zipBytes(files) {
   const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
   let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
   return out;
-}
-function meshOf(part, s) {
-  const q = new Int16Array(b64(part.v)), idx = new Uint32Array(b64(part.i));
-  const pos = new Float32Array(q.length);
-  for (let i = 0; i < q.length; i++) pos[i] = (q[i] / 100) * s;
-  return { pos, idx };
 }
 function stlBytes(meshes, title) {
   const n = meshes.reduce((a, m) => a + m.idx.length / 3, 0);
@@ -514,15 +613,22 @@ function threeMF(named, title, bed, slots) {
 async function buildPackage(v) {
   const s = scaleOf(v), pct = Math.round(s * 100), base = fileBase(v);
   const bed = Number($("bed").value) || 270;
-  const data = await getData(v.id);
-  const named = Object.entries(data).map(([k, p]) => [k, meshOf(p, s)]);
+  const parts = await loadParts(v);
+  const named = parts.map(([k, f, idx]) => {
+    const pos = s === 1 ? f : f.map((x) => x * s);
+    return [k, { pos, idx }];
+  });
   const slots = slotMap(named.map(([k]) => k));
-  const title = v.nome + " " + pct + "%";
-  const dims = v.size.map((d) => Math.round(d * s)).join(" x ");
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  for (const [, m] of named) for (let i = 0; i < m.pos.length; i++) { const a = i % 3; lo[a] = Math.min(lo[a], m.pos[i]); hi[a] = Math.max(hi[a], m.pos[i]); }
+  const dims = hi.map((x, i) => Math.round(x - lo[i])).join(" x ");
+  const title = v.dim ? v.nome + " " + dimKey(v).replace(/x/g, " x ") + " mm" : v.nome + " " + pct + "%";
   const files = [{ name: base + ".3mf", data: threeMF(named, title, bed, slots) }];
   for (const [k, m] of named) files.push({ name: base + "_" + k + ".stl", data: stlBytes([m], title) });
   const order = named.map(([k]) => k).sort((a, b) => slots[a] - slots[b]);
-  const readme = [v.nome + " - scala " + pct + "%", "Ingombro: " + dims + " mm", "",
+  const d = v.dim && dimOf(v);
+  const readme = [v.dim ? v.nome + " - vassoio " + d.L + " x " + d.WD + " mm, alto " + d.H + " mm" : v.nome + " - scala " + pct + "%",
+    "Ingombro totale: " + dims + " mm", ...(v.dim ? ["Parete " + String(v.wall).replace(".", ",") + " mm: pareti, fondo e intarsi hanno lo spessore originale a ogni misura."] : []), "",
     "Filamenti assegnati nel 3MF:", ...order.map((k) => "  " + slots[k] + " = " + COLORS[k][1]), "",
     base + ".3mf          multicolore, parti gia' assegnate ai filamenti",
     base + "_<colore>.stl una parte per colore, gia' posizionate (importale insieme come oggetto unico)",
