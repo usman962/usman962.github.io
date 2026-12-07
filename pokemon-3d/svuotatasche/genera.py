@@ -32,7 +32,7 @@ VARIANTI = {
                  face_mode="intarsio", divider=dict(x=33, t=3.2, drop=5),
                  tail=dict(s=0.85, x_in=4, y=-6, theta=22, h=7)),
     # --- altri Pokemon ---
-    "pokeball": dict(nome="Poké Ball", L=130, WD=130, H=20, W=3.6, F=3, RF=4, body="split_pokeball",
+    "pokeball": dict(nome="Poké Ball", L=130, WD=130, H=20, W=3.6, F=3, RF=4, body="split_pokeball", inlay=3.0,
                  ear=None, face_fn="pokeball", face_mode="intarsio", divider=None, tail=None),
     "eevee": dict(nome="Eevee", L=150, WD=100, H=22, W=4, F=3, RF=4, body="nocciola",
                  ear=dict(s=1.0, ln=1.35, phi=52, theta=62, inset=7, col="nocciola", tip="cioccolato", tipf=0.78),
@@ -42,7 +42,7 @@ VARIANTI = {
                  face_fn="snorlax", face_mode="intarsio", divider=None, tail=None),
 }
 
-INLAY, RELIEF = 0.8, 1.0
+INLAY, RELIEF = 1.2, 1.0   # 1,2 mm = 6 strati: il colore sotto non traspare
 M = 72
 
 
@@ -168,7 +168,8 @@ def build(p):
             cs = cs - CrossSection.batch_boolean(later, ADD)
         final.append((c, cs))
     if p["face_mode"] == "intarsio":
-        z0, hh = F - INLAY, INLAY
+        dep = p.get("inlay", INLAY)   # "inlay" = spessore fondo -> intarsio passante
+        z0, hh = F - dep, dep
     else:
         z0, hh = F, RELIEF
     feat_m = [(c, Manifold.extrude(cs, hh).translate((0, 0, z0))) for c, cs in final if not cs.is_empty()]

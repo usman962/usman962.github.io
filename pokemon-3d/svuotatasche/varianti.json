@@ -136,11 +136,11 @@
    ],
    "bianco": [
     "NoError",
-    0
+    -1
    ],
    "nero": [
     "NoError",
-    2
+    1
    ]
   }
  },

@@ -72,6 +72,19 @@ aside{display:flex;flex-direction:column;gap:16px;min-width:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
 .card h2{font-family:var(--display);font-weight:600;font-size:20px;margin:0 0 4px}
 .desc{margin:0 0 14px;color:var(--muted)}
+.size{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.size-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
+.size-head output{font-variant-numeric:tabular-nums;font-family:var(--display);font-size:18px}
+#sz{width:100%;accent-color:var(--fg)}
+.size-row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.size-row .mm{display:flex;align-items:center;gap:6px;color:var(--fg)}
+.size-row input{width:5.5em;font:inherit;font-variant-numeric:tabular-nums;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px;text-align:right}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.pre{font:500 13px var(--body);border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:4px 10px;cursor:pointer}
+.pre[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.pre:focus-visible,.size input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fit{margin:0;font-size:13px;color:var(--muted);min-height:1.3em}
+.fit.warn{color:var(--hard)}
 .dl{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;
   background:var(--accent);color:var(--accent-ink);font:600 15px var(--body);padding:13px 14px;border-radius:12px}
 .dl:disabled{opacity:.6;cursor:default}
@@ -119,6 +132,22 @@ code{font:12.5px var(--mono)}
       <div class="card">
         <h2 id="v-name">—</h2>
         <p class="desc" id="v-desc"></p>
+        <div class="size">
+          <div class="size-head"><label for="sz">Dimensione</label><output id="sz-out" for="sz">100%</output></div>
+          <input type="range" id="sz" min="50" max="200" step="5" value="100" aria-describedby="sz-fit">
+          <div class="size-row">
+            <label for="sz-mm">Lato più lungo</label>
+            <span class="mm"><input type="number" id="sz-mm" min="20" max="500" step="1" inputmode="numeric"> mm</span>
+          </div>
+          <div class="presets" role="group" aria-label="Dimensioni rapide">
+            <button class="pre" data-p="75">75%</button><button class="pre" data-p="100">100%</button><button class="pre" data-p="125">125%</button><button class="pre" data-p="150">150%</button>
+          </div>
+          <div class="size-row">
+            <label for="bed">Piatto della stampante</label>
+            <span class="mm"><input type="number" id="bed" min="100" max="600" step="1" value="270" inputmode="numeric"> mm</span>
+          </div>
+          <p class="fit" id="sz-fit"></p>
+        </div>
         <button class="dl" id="dl" disabled>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
           <span id="dl-name">svuotatasche.zip</span>
@@ -135,7 +164,7 @@ code{font:12.5px var(--mono)}
       </div>
       <div class="card">
         <h2>Nel pacchetto</h2>
-        <p class="note" style="margin-top:6px"><code>.3mf</code> multicolore con una parte per colore, uno <code>.stl</code> per colore già posizionato, un <code>_unico.stl</code> per la stampa monocolore, istruzioni e lo script per cambiare le misure.</p>
+        <p class="note" style="margin-top:6px"><code>.3mf</code> multicolore con una parte per colore, uno <code>.stl</code> per colore già posizionato e le istruzioni, tutto nella dimensione che scegli. Per stampare in un solo colore assegna tutte le parti allo stesso filamento.</p>
         <p class="note">Figure: i dettagli sono intarsiati a filo sulla superficie, quindi per i colori servono AMS o MMU; in un solo colore si possono dipingere. Usa supporti ad albero e un brim.</p>
         <p class="note">Il numero accanto a ogni colore è il filamento a cui il 3MF assegna quella parte (1 nero, 2 rosso, 3 bianco, 4 giallo quando ci sono). Se lo slicer mostra tutto di un colore, assegna le parti a mano dalla lista oggetti.</p>
         <p class="note">PLA, layer 0,2 mm, 3 perimetri, infill 15%. Con gli STL: importali insieme e scegli “oggetto singolo con più parti”, poi assegna i colori.</p>
@@ -152,11 +181,14 @@ code{font:12.5px var(--mono)}
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-const VARIANTS = [{"id": "mini", "nome": "Mini tonda", "pk": "Pikachu", "size": [120, 127, 18], "g": 40, "colori": ["nero", "giallo", "rosso"], "liv": "Facile", "txt": "Tonda, piccola. Faccia in rilievo: si legge anche stampata in un solo colore.", "group": "svuotatasche", "zip": "svuotatasche_mini.zip"}, {"id": "classica_rilievo", "nome": "Classica in rilievo", "pk": "Pikachu", "size": [188, 106, 22], "g": 72, "colori": ["nero", "giallo", "rosso"], "liv": "Facile", "txt": "L'ovale originale con la faccia in rilievo di 1 mm, adatta a stampanti monocolore.", "group": "svuotatasche", "zip": "svuotatasche_classica_rilievo.zip"}, {"id": "classica", "nome": "Classica intarsiata", "pk": "Pikachu", "size": [188, 106, 22], "g": 71, "colori": ["nero", "giallo", "rosso"], "liv": "Media", "txt": "L'ovale originale con la faccia intarsiata a filo nel fondo. Serve AMS o MMU.", "group": "svuotatasche", "zip": "svuotatasche_classica.zip"}, {"id": "deluxe", "nome": "Deluxe con coda", "pk": "Pikachu", "size": [189, 111, 24], "g": 74, "colori": ["nero", "marrone", "giallo", "rosso"], "liv": "Avanzata", "txt": "Due scomparti, uno piccolo per monete e chiavi, e la coda a fulmine con la base marrone.", "group": "svuotatasche", "zip": "svuotatasche_deluxe.zip"}, {"id": "pokeball", "nome": "Poké Ball", "pk": "Poké Ball", "size": [130, 130, 20], "g": 50, "colori": ["rosso", "bianco", "nero"], "liv": "Media", "txt": "Vassoio tondo diviso in rosso e bianco, fascia nera su pareti e fondo, pulsante al centro.", "group": "svuotatasche", "zip": "svuotatasche_pokeball.zip"}, {"id": "eevee", "nome": "Eevee", "pk": "Eevee", "size": [157, 129, 22], "g": 70, "colori": ["cioccolato", "nocciola", "crema", "nero", "bianco"], "liv": "Avanzata", "txt": "Orecchie lunghe con le punte scure, occhi lucidi, muso color crema. Cinque colori.", "group": "svuotatasche", "zip": "svuotatasche_eevee.zip"}, {"id": "snorlax", "nome": "Snorlax", "pk": "Snorlax", "size": [170, 124, 22], "g": 69, "colori": ["verde_acqua", "crema", "nero", "bianco"], "liv": "Media", "txt": "Ovale largo, pancia color crema sul fondo, occhi chiusi e sorriso con i dentini.", "group": "svuotatasche", "zip": "svuotatasche_snorlax.zip"}, {"id": "pikachu_figura", "group": "figure", "nome": "Pikachu", "pk": "Figura", "size": [62, 65, 105], "g": 51, "colori": ["giallo", "nero", "marrone", "rosso", "bianco"], "liv": "Avanzata", "txt": "In piedi, con le orecchie dalle punte nere, la coda a fulmine e le strisce marroni sulla schiena.", "zip": "pikachu_figura.zip"}, {"id": "jigglypuff_figura", "group": "figure", "nome": "Jigglypuff", "pk": "Figura", "size": [64, 56, 62], "g": 58, "colori": ["rosa", "nero", "turchese", "bianco"], "liv": "Media", "txt": "Tondo, con il ciuffo arricciato in rilievo, orecchie con l'interno nero e occhioni turchesi.", "zip": "jigglypuff_figura.zip"}, {"id": "snorlax_figura", "group": "figure", "nome": "Snorlax", "pk": "Figura", "size": [78, 58, 81], "g": 86, "colori": ["bianco", "crema", "verde_acqua", "nero"], "liv": "Media", "txt": "Seduto, con la pancia color crema, gli occhi chiusi, i dentini e i cuscinetti sotto i piedi.", "zip": "snorlax_figura.zip"}, {"id": "pokeball_figura", "group": "figure", "nome": "Poké Ball", "pk": "Figura", "size": [64, 66, 59], "g": 76, "colori": ["bianco", "nero", "rosso"], "liv": "Facile", "txt": "Sfera con base piatta e pulsante in rilievo. Tre colori, nessun dettaglio fine.", "zip": "pokeball_figura.zip"}, {"id": "fiocco_neve", "group": "natale", "nome": "Fiocco di neve", "pk": "Natale", "size": [76, 95, 3], "g": 4, "colori": ["bianco", "ghiaccio"], "liv": "Facile", "txt": "Fiocco a sei bracci con rombi sulle punte e anello per appenderlo. Linee color ghiaccio a filo sulla faccia.", "sup": "Nessuno", "det": "Linee ghiaccio a filo 0,6 mm", "zip": "fiocco_neve.zip"}, {"id": "stella_cometa", "group": "natale", "nome": "Stella", "pk": "Natale", "size": [72, 76, 10], "g": 5, "colori": ["oro", "argento"], "liv": "Facile", "txt": "Stella a cinque punte sfaccettata come un gioiello, con stellina d'argento al centro e anello in punta.", "sup": "Nessuno", "det": "Stellina argento a filo", "zip": "stella_cometa.zip"}, {"id": "pallina_spirale", "group": "natale", "nome": "Pallina a spirale", "pk": "Natale", "size": [65, 65, 76], "g": 83, "colori": ["oro", "rosso"], "liv": "Media", "txt": "Pallina con solchi a spirale da polo a polo, fascia dorata in rilievo, cappuccio rigato e gancio.", "sup": "Ad albero sotto la metà bassa", "det": "Fascia in rilievo 0,7 mm", "zip": "pallina_spirale.zip"}, {"id": "albero_spirale", "group": "natale", "nome": "Albero a spirale", "pk": "Natale", "size": [83, 83, 145], "g": 94, "colori": ["verde", "oro", "rosso", "marrone"], "liv": "Media", "txt": "Albero ritorto a otto punte con 20 palline rosse e oro sulla spirale e la stella in cima.", "sup": "Pochi, sotto le palline", "det": "Palline e stella in rilievo", "zip": "albero_spirale.zip"}, {"id": "pupazzo_neve", "group": "natale", "nome": "Pupazzo di neve", "pk": "Natale", "size": [63, 46, 98], "g": 51, "colori": ["arancio", "rosso", "nero", "marrone", "bianco"], "liv": "Avanzata", "txt": "Cilindro con nastro rosso, sciarpa annodata, naso a carota, rametti per braccia e bottoni di carbone.", "sup": "Ad albero sotto braccia e sciarpa", "det": "Occhi e bottoni a filo 0,8 mm", "zip": "pupazzo_neve.zip"}, {"id": "pikachu_natale", "group": "natale", "nome": "Pikachu Babbo Natale", "pk": "Natale", "size": [90, 47, 69], "g": 43, "colori": ["bianco", "rosso", "nero", "giallo"], "liv": "Avanzata", "txt": "Pikachu con il cappello di Babbo Natale, bordo di pelo e pompon. Si appoggia sul mento piatto.", "sup": "Ad albero sotto orecchie e cappello", "det": "Faccia intarsiata 0,8 mm", "zip": "pikachu_natale.zip"}];
+const VARIANTS = [{"id": "mini", "nome": "Mini tonda", "pk": "Pikachu", "size": [120, 127, 18], "g": 40, "colori": ["nero", "giallo", "rosso"], "liv": "Facile", "txt": "Tonda, piccola. Faccia in rilievo: si legge anche stampata in un solo colore.", "group": "svuotatasche", "zip": "svuotatasche_mini.zip", "wall": 3.2}, {"id": "classica_rilievo", "nome": "Classica in rilievo", "pk": "Pikachu", "size": [188, 106, 22], "g": 72, "colori": ["nero", "giallo", "rosso"], "liv": "Facile", "txt": "L'ovale originale con la faccia in rilievo di 1 mm, adatta a stampanti monocolore.", "group": "svuotatasche", "zip": "svuotatasche_classica_rilievo.zip", "wall": 4}, {"id": "classica", "nome": "Classica intarsiata", "pk": "Pikachu", "size": [188, 106, 22], "g": 71, "colori": ["nero", "giallo", "rosso"], "liv": "Media", "txt": "L'ovale originale con la faccia intarsiata a filo nel fondo. Serve AMS o MMU.", "group": "svuotatasche", "zip": "svuotatasche_classica.zip", "wall": 4}, {"id": "deluxe", "nome": "Deluxe con coda", "pk": "Pikachu", "size": [189, 111, 24], "g": 74, "colori": ["nero", "marrone", "giallo", "rosso"], "liv": "Avanzata", "txt": "Due scomparti, uno piccolo per monete e chiavi, e la coda a fulmine con la base marrone.", "group": "svuotatasche", "zip": "svuotatasche_deluxe.zip", "wall": 4}, {"id": "pokeball", "nome": "Poké Ball", "pk": "Poké Ball", "size": [130, 130, 20], "g": 50, "colori": ["rosso", "bianco", "nero"], "liv": "Media", "txt": "Vassoio tondo diviso in rosso e bianco, fascia nera su pareti e fondo, pulsante al centro.", "group": "svuotatasche", "zip": "svuotatasche_pokeball.zip", "wall": 3.6}, {"id": "eevee", "nome": "Eevee", "pk": "Eevee", "size": [157, 129, 22], "g": 70, "colori": ["cioccolato", "nocciola", "crema", "nero", "bianco"], "liv": "Avanzata", "txt": "Orecchie lunghe con le punte scure, occhi lucidi, muso color crema. Cinque colori.", "group": "svuotatasche", "zip": "svuotatasche_eevee.zip", "wall": 4}, {"id": "snorlax", "nome": "Snorlax", "pk": "Snorlax", "size": [170, 124, 22], "g": 69, "colori": ["verde_acqua", "crema", "nero", "bianco"], "liv": "Media", "txt": "Ovale largo, pancia color crema sul fondo, occhi chiusi e sorriso con i dentini.", "group": "svuotatasche", "zip": "svuotatasche_snorlax.zip", "wall": 4}, {"id": "pikachu_figura", "group": "figure", "nome": "Pikachu", "pk": "Figura", "size": [62, 65, 105], "g": 51, "colori": ["giallo", "nero", "marrone", "rosso", "bianco"], "liv": "Avanzata", "txt": "In piedi, con le orecchie dalle punte nere, la coda a fulmine e le strisce marroni sulla schiena.", "zip": "pikachu_figura.zip"}, {"id": "jigglypuff_figura", "group": "figure", "nome": "Jigglypuff", "pk": "Figura", "size": [64, 56, 62], "g": 58, "colori": ["rosa", "nero", "turchese", "bianco"], "liv": "Media", "txt": "Tondo, con il ciuffo arricciato in rilievo, orecchie con l'interno nero e occhioni turchesi.", "zip": "jigglypuff_figura.zip"}, {"id": "snorlax_figura", "group": "figure", "nome": "Snorlax", "pk": "Figura", "size": [78, 58, 81], "g": 86, "colori": ["bianco", "crema", "verde_acqua", "nero"], "liv": "Media", "txt": "Seduto, con la pancia color crema, gli occhi chiusi, i dentini e i cuscinetti sotto i piedi.", "zip": "snorlax_figura.zip"}, {"id": "pokeball_figura", "group": "figure", "nome": "Poké Ball", "pk": "Figura", "size": [64, 66, 59], "g": 76, "colori": ["bianco", "nero", "rosso"], "liv": "Facile", "txt": "Sfera con base piatta e pulsante in rilievo. Tre colori, nessun dettaglio fine.", "zip": "pokeball_figura.zip"}, {"id": "fiocco_neve", "group": "natale", "nome": "Fiocco di neve", "pk": "Natale", "size": [76, 95, 3], "g": 4, "colori": ["bianco", "ghiaccio"], "liv": "Facile", "txt": "Fiocco a sei bracci con rombi sulle punte e anello per appenderlo. Linee color ghiaccio a filo sulla faccia.", "sup": "Nessuno", "det": "Linee ghiaccio a filo 0,6 mm", "zip": "fiocco_neve.zip"}, {"id": "stella_cometa", "group": "natale", "nome": "Stella", "pk": "Natale", "size": [72, 76, 10], "g": 5, "colori": ["oro", "argento"], "liv": "Facile", "txt": "Stella a cinque punte sfaccettata come un gioiello, con stellina d'argento al centro e anello in punta.", "sup": "Nessuno", "det": "Stellina argento a filo", "zip": "stella_cometa.zip"}, {"id": "pallina_spirale", "group": "natale", "nome": "Pallina a spirale", "pk": "Natale", "size": [65, 65, 76], "g": 83, "colori": ["oro", "rosso"], "liv": "Media", "txt": "Pallina con solchi a spirale da polo a polo, fascia dorata in rilievo, cappuccio rigato e gancio.", "sup": "Ad albero sotto la metà bassa", "det": "Fascia in rilievo 0,7 mm", "zip": "pallina_spirale.zip"}, {"id": "albero_spirale", "group": "natale", "nome": "Albero a spirale", "pk": "Natale", "size": [83, 83, 145], "g": 94, "colori": ["verde", "oro", "rosso", "marrone"], "liv": "Media", "txt": "Albero ritorto a otto punte con 20 palline rosse e oro sulla spirale e la stella in cima.", "sup": "Pochi, sotto le palline", "det": "Palline e stella in rilievo", "zip": "albero_spirale.zip"}, {"id": "pupazzo_neve", "group": "natale", "nome": "Pupazzo di neve", "pk": "Natale", "size": [63, 46, 98], "g": 51, "colori": ["arancio", "rosso", "nero", "marrone", "bianco"], "liv": "Avanzata", "txt": "Cilindro con nastro rosso, sciarpa annodata, naso a carota, rametti per braccia e bottoni di carbone.", "sup": "Ad albero sotto braccia e sciarpa", "det": "Occhi e bottoni a filo 0,8 mm", "zip": "pupazzo_neve.zip"}, {"id": "pikachu_natale", "group": "natale", "nome": "Pikachu Babbo Natale", "pk": "Natale", "size": [90, 47, 69], "g": 43, "colori": ["bianco", "rosso", "nero", "giallo"], "liv": "Avanzata", "txt": "Pikachu con il cappello di Babbo Natale, bordo di pelo e pompon. Si appoggia sul mento piatto.", "sup": "Ad albero sotto orecchie e cappello", "det": "Faccia intarsiata 0,8 mm", "zip": "pikachu_natale.zip"}];
 const COLORS = {giallo:["#F7C600","Giallo"],nero:["#1C1C1C","Nero"],rosso:["#E3262B","Rosso"],marrone:["#7A4A22","Marrone"],
   bianco:["#F4F4F0","Bianco"],verde_acqua:["#2E6E78","Verde acqua"],crema:["#EBD7A8","Crema"],nocciola:["#B5793F","Nocciola"],cioccolato:["#4E321A","Cioccolato"],rosa:["#F6A9C4","Rosa"],turchese:["#1F8A9A","Turchese"],verde:["#1F7A3F","Verde"],oro:["#D9A82E","Oro"],argento:["#C3C9D2","Argento"],arancio:["#F28A22","Arancio"],ghiaccio:["#9FD3EC","Ghiaccio"]};
 const RAISED = new Set(["mini","classica_rilievo"]);
 let group = "svuotatasche";
+const scales = {};
+const scaleOf = (v) => (scales[v.id] || 100) / 100;
+const fileBase = (v) => v.zip.replace(/\.zip$/, "") + "_" + Math.round(scaleOf(v) * 100);
 // stessa logica del 3MF: 1 nero, 2 rosso, 3 bianco, 4 giallo; gli altri colori nei primi slot liberi
 function slotMap(cols) {
   const pref = ["nero", "rosso", "bianco", "giallo"], s = {}, used = new Set();
@@ -227,7 +259,7 @@ function setView(kind) {
   const views = fig ? { persp: [0.35, 0.55, 1.0], top: [0, 1.35, 0.001], side: [1.2, 0.35, 0.001] }
                     : { persp: [0.42, 0.95, 0.8], top: [0, 1.35, 0.001], side: [0, 0.28, 1.25] };
   const p = views[kind];
-  const ty = fig ? current.size[2] * 0.45 : (kind === "side" ? 10 : 2);
+  const ty = (fig ? current.size[2] * 0.45 : (kind === "side" ? 10 : 2)) * (current ? scaleOf(current) : 1);
   camera.position.set(p[0] * k, p[1] * k + (fig ? ty : 0), p[2] * k);
   controls.target.set(0, ty, 0);
   if (kind !== "persp") { model.rotation.z = 0; setSpin(false); }
@@ -253,11 +285,10 @@ async function show(v) {
   for (const b of document.querySelectorAll(".vbtn")) b.setAttribute("aria-pressed", String(b.dataset.id === v.id));
   $("v-name").textContent = v.nome;
   $("v-desc").textContent = v.txt;
-  $("dl-name").textContent = v.zip;
+
   $("s-lv").textContent = v.liv;
-  $("s-size").textContent = v.size.join(" × ") + " mm";
-  $("s-g").textContent = "≈ " + v.g + " g PLA";
-  $("s-face").textContent = v.group === "figure" ? "Intarsi a filo 0,8 mm" : RAISED.has(v.id) ? "In rilievo 1 mm" : "Intarsiata 0,8 mm";
+  updateSize();
+  $("s-face").textContent = v.group === "figure" ? "Intarsi a filo 0,8 mm" : RAISED.has(v.id) ? "In rilievo 1 mm" : v.id === "pokeball" ? "Pulsante passante nel fondo" : "Intarsiata 1,2 mm";
   $("s-sup").textContent = v.sup || (v.group === "figure" ? "Sì, ad albero sotto le sporgenze" : "Nessuno");
   $("s-face-l").textContent = v.group === "natale" ? "Dettagli" : "Faccia";
   if (v.det) $("s-face").textContent = v.det;
@@ -295,7 +326,8 @@ async function show(v) {
       m.userData.push = v.group !== "svuotatasche" && !flat && name !== bodyKey ? 1 : 0;
       model.add(m); meshes.push(m);
     }
-    dist = v.group !== "svuotatasche" ? Math.max(...v.size) * 1.9 + 40 : Math.max(v.size[0], v.size[1]) * 1.35 + 60;
+    model.scale.setScalar(scaleOf(v));
+    dist = scaleOf(v) * (v.group !== "svuotatasche" ? Math.max(...v.size) * 1.9 + 40 : Math.max(v.size[0], v.size[1]) * 1.35 + 60);
     setView(viewKind);
     $("loading").hidden = true;
   } catch (e) {
@@ -356,24 +388,168 @@ $("spin").onclick = () => setSpin(!spin);
 controls.addEventListener("start", () => setSpin(false));
 $("explode").onclick = () => { exploded = !exploded; $("explode").setAttribute("aria-pressed", String(exploded)); };
 
+// ---------- dimensione ----------
+function setScale(pct, fromMm) {
+  const v = current; if (!v) return;
+  pct = Math.max(30, Math.min(300, Math.round(pct)));
+  const old = scaleOf(v);
+  scales[v.id] = pct;
+  const s = pct / 100, r = s / old;
+  model.scale.setScalar(s);
+  camera.position.multiplyScalar(r); controls.target.multiplyScalar(r);
+  dist *= r;
+  updateSize(fromMm);
+}
+function updateSize(fromMm) {
+  const v = current; if (!v) return;
+  const s = scaleOf(v), pct = Math.round(s * 100);
+  const dims = v.size.map((d) => Math.round(d * s));
+  $("sz").value = String(Math.max(50, Math.min(200, pct)));
+  $("sz-out").textContent = pct + "%";
+  if (!fromMm) $("sz-mm").value = String(Math.max(dims[0], dims[1]));
+  for (const b of document.querySelectorAll(".pre")) b.setAttribute("aria-pressed", String(Number(b.dataset.p) === pct));
+  $("s-size").textContent = dims.join(" × ") + " mm";
+  $("s-g").textContent = "≈ " + Math.max(1, Math.round(v.g * s * s * s)) + " g PLA";
+  $("dl-name").textContent = fileBase(v) + ".zip";
+  const bed = Number($("bed").value) || 270;
+  const fit = $("sz-fit"), msgs = [];
+  let warn = false;
+  if (dims[0] > bed || dims[1] > bed || dims[2] > bed) { msgs.push("Non entra nel piatto da " + bed + " mm."); warn = true; }
+  if (v.wall) {
+    const w = v.wall * s;
+    msgs.push("Parete " + w.toFixed(1).replace(".", ",") + " mm.");
+    if (w < 2.4) { msgs.push("Sotto il 60% le pareti e gli intarsi diventano sottili."); warn = true; }
+  } else if (v.group !== "svuotatasche" && s < 0.7) { msgs.push("Sotto il 70% i dettagli colorati diventano molto sottili."); warn = true; }
+  if (!warn && !msgs.length) msgs.push("Entra nel piatto da " + bed + " mm.");
+  else if (!warn) msgs.unshift("Entra nel piatto da " + bed + " mm.");
+  fit.textContent = msgs.join(" ");
+  fit.classList.toggle("warn", warn);
+}
+$("sz").addEventListener("input", (e) => setScale(Number(e.target.value)));
+$("sz-mm").addEventListener("change", (e) => {
+  const v = current; const mm = Number(e.target.value);
+  if (!v || !mm) return updateSize();
+  setScale(mm / Math.max(v.size[0], v.size[1]) * 100, false);
+});
+$("bed").addEventListener("change", () => updateSize());
+for (const b of document.querySelectorAll(".pre")) b.onclick = () => setScale(Number(b.dataset.p));
+
+// ---------- esportazione nel browser: STL, 3MF e zip ----------
+const enc = new TextEncoder();
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zipBytes(files) {
+  const chunks = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), d = f.data, crc = crc32(d);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, d.length, true); h.setUint32(22, d.length, true); h.setUint16(26, name.length, true);
+    chunks.push(new Uint8Array(h.buffer), name, d);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, d.length, true); c.setUint32(24, d.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + d.length;
+  }
+  const cdLen = central.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdLen, true); e.setUint32(16, off, true);
+  const all = [...chunks, ...central, new Uint8Array(e.buffer)];
+  const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0));
+  let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+function meshOf(part, s) {
+  const q = new Int16Array(b64(part.v)), idx = new Uint32Array(b64(part.i));
+  const pos = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i++) pos[i] = (q[i] / 100) * s;
+  return { pos, idx };
+}
+function stlBytes(meshes, title) {
+  const n = meshes.reduce((a, m) => a + m.idx.length / 3, 0);
+  const buf = new ArrayBuffer(84 + 50 * n), dv = new DataView(buf);
+  new Uint8Array(buf).set(enc.encode(title.slice(0, 80)));
+  dv.setUint32(80, n, true);
+  let o = 84;
+  for (const { pos, idx } of meshes) {
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+      const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+      const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      dv.setFloat32(o, nx, true); dv.setFloat32(o + 4, ny, true); dv.setFloat32(o + 8, nz, true); o += 12;
+      for (const k of [a, b, c]) { dv.setFloat32(o, pos[k], true); dv.setFloat32(o + 4, pos[k + 1], true); dv.setFloat32(o + 8, pos[k + 2], true); o += 12; }
+      o += 2;
+    }
+  }
+  return new Uint8Array(buf);
+}
+const xmlEsc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+function threeMF(named, title, bed, slots) {
+  const mats = [], objs = [], comps = [];
+  named.forEach(([k, m], i) => {
+    mats.push('<base name="' + k + '" displaycolor="' + COLORS[k][0] + 'FF"/>');
+    const vs = [], ts = [];
+    for (let j = 0; j < m.pos.length; j += 3) vs.push('<vertex x="' + m.pos[j].toFixed(3) + '" y="' + m.pos[j + 1].toFixed(3) + '" z="' + m.pos[j + 2].toFixed(3) + '"/>');
+    for (let j = 0; j < m.idx.length; j += 3) ts.push('<triangle v1="' + m.idx[j] + '" v2="' + m.idx[j + 1] + '" v3="' + m.idx[j + 2] + '"/>');
+    objs.push('<object id="' + (i + 2) + '" name="' + k + '" type="model" pid="1" pindex="' + i + '"><mesh><vertices>' + vs.join("") + '</vertices><triangles>' + ts.join("") + '</triangles></mesh></object>');
+    comps.push('<component objectid="' + (i + 2) + '"/>');
+  });
+  const t = xmlEsc(title), c = (bed / 2).toFixed(1);
+  const model = '<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="it-IT" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">' + t +
+    '</metadata><resources><basematerials id="1">' + mats.join("") + '</basematerials>' + objs.join("") +
+    '<object id="20" name="' + t + '" type="model"><components>' + comps.join("") + '</components></object></resources><build><item objectid="20" transform="1 0 0 0 1 0 0 0 1 ' + c + ' ' + c + ' 0"/></build></model>';
+  const cfg = ['<?xml version="1.0" encoding="UTF-8"?>', '<config>', '  <object id="20">', '    <metadata key="name" value="' + t + '"/>', '    <metadata key="extruder" value="1"/>'];
+  named.forEach(([k], i) => cfg.push('    <part id="' + (i + 2) + '" subtype="normal_part">', '      <metadata key="name" value="' + k + '"/>', '      <metadata key="extruder" value="' + slots[k] + '"/>', '    </part>'));
+  cfg.push('  </object>', '</config>');
+  return zipBytes([
+    { name: "[Content_Types].xml", data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>') },
+    { name: "_rels/.rels", data: enc.encode('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>') },
+    { name: "3D/3dmodel.model", data: enc.encode(model) },
+    { name: "Metadata/model_settings.config", data: enc.encode(cfg.join("\n")) },
+  ]);
+}
+async function buildPackage(v) {
+  const s = scaleOf(v), pct = Math.round(s * 100), base = fileBase(v);
+  const bed = Number($("bed").value) || 270;
+  const data = await getData(v.id);
+  const named = Object.entries(data).map(([k, p]) => [k, meshOf(p, s)]);
+  const slots = slotMap(named.map(([k]) => k));
+  const title = v.nome + " " + pct + "%";
+  const dims = v.size.map((d) => Math.round(d * s)).join(" x ");
+  const files = [{ name: base + ".3mf", data: threeMF(named, title, bed, slots) }];
+  for (const [k, m] of named) files.push({ name: base + "_" + k + ".stl", data: stlBytes([m], title) });
+  const order = named.map(([k]) => k).sort((a, b) => slots[a] - slots[b]);
+  const readme = [v.nome + " - scala " + pct + "%", "Ingombro: " + dims + " mm", "",
+    "Filamenti assegnati nel 3MF:", ...order.map((k) => "  " + slots[k] + " = " + COLORS[k][1]), "",
+    base + ".3mf          multicolore, parti gia' assegnate ai filamenti",
+    base + "_<colore>.stl una parte per colore, gia' posizionate (importale insieme come oggetto unico)",
+    "Stampa in un solo colore: apri il 3MF e assegna tutte le parti allo stesso filamento.", "",
+    "Supporti: " + (v.sup || (v.group === "figure" ? "si', ad albero sotto le sporgenze" : "nessuno")),
+    "PLA, layer 0,2 mm, 3 perimetri, infill 15%.", "Pokemon: uso personale (marchi Nintendo/Game Freak/Creatures)."].join("\r\n");
+  files.push({ name: "LEGGIMI.txt", data: enc.encode(readme) });
+  return { name: base + ".zip", blob: new Blob([zipBytes(files)], { type: "application/zip" }) };
+}
+
 const btn = $("dl"), status = $("status");
 (async () => {
   const downloads = window.claude ? await window.claude.use("downloads") : null;
-  if (!downloads) {
-    // fuori da Claude (es. GitHub Pages): link diretto al file nel repository
-    btn.disabled = false;
-    btn.onclick = () => { const v = current; if (v) location.href = v.group + "/" + v.id + "/" + v.zip; };
-    return;
-  }
   btn.disabled = false;
   btn.onclick = async () => {
     const v = current; if (!v) return;
-    btn.disabled = true; status.textContent = "Preparo il file…";
+    btn.disabled = true; status.textContent = "Preparo i file…";
     try {
-      const txt = (await (await fetch("zip/" + v.id + ".txt")).text()).trim();
-      const blob = new Blob([Uint8Array.from(atob(txt), (c) => c.charCodeAt(0))]);
-      await downloads.save({ filename: v.zip, data: blob });
-      status.textContent = "Scaricato.";
+      const { name, blob } = await buildPackage(v);
+      if (downloads) {
+        await downloads.save({ filename: name, data: blob });
+      } else {
+        // fuori da Claude (es. GitHub Pages): download diretto dal browser
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
+      status.textContent = "Scaricato: " + name;
     } catch (e) {
       status.textContent = e && e.code === "declined" ? "Download annullato." : "Download non riuscito. Riprova.";
     } finally { btn.disabled = false; }
